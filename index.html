@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TableServe — QR Ordering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;background:#FFF8EE;color:#1C1917}
+h1,h2,h3{font-family:"Bricolage Grotesque",Inter,sans-serif}
+.top{background:#14342B;color:#FFF8EE;padding:22px 20px 26px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.top:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#F59E0B33;right:-90px;top:-110px}
+.brand{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#FBBF24;font-weight:700}
+.top h1{font-size:38px;line-height:1.02;margin:8px 0}.top p{color:#D6E4DE;font-size:14px}
+.pill{display:inline-block;background:#F59E0B;color:#1C1917;font-weight:700;padding:7px 12px;border-radius:999px;font-size:13px;margin-top:14px;position:relative;z-index:1}
+.wrap{max-width:1080px;margin:auto;padding:18px 16px 110px}
+.cats{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}.cat{border:1px solid #E7DCC8;background:#fff;padding:9px 14px;border-radius:999px;font-weight:600;white-space:nowrap;cursor:pointer}.cat.on{background:#14342B;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #EFE3D0;border-radius:20px;padding:16px;box-shadow:0 8px 24px #7c2d120d}
+.tile{height:104px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";font-size:34px;font-weight:800;color:#fff;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:start}.desc{color:#78716C;font-size:13px;line-height:1.45;margin:6px 0 12px}
+.dot{width:16px;height:16px;border:2px solid #16A34A;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;flex:none}.dot i{width:7px;height:7px;border-radius:50%;background:#16A34A}.dot.nv{border-color:#B91C1C}.dot.nv i{background:#B91C1C}
+.price{font-weight:800;font-size:17px}.add{background:#EA580C;color:#fff;border:0;padding:10px 18px;border-radius:12px;font-weight:700;cursor:pointer}.add:hover{background:#C2410C}
+.qty{display:flex;align-items:center;gap:12px;background:#FFF1E6;border-radius:12px;padding:6px 10px;font-weight:800}.qty button{border:0;background:#fff;width:28px;height:28px;border-radius:8px;font-size:17px;cursor:pointer}
+.bar{position:fixed;left:14px;right:14px;bottom:14px;max-width:680px;margin:auto;background:#14342B;color:#fff;border-radius:18px;padding:14px 16px;display:none;justify-content:space-between;align-items:center;box-shadow:0 18px 40px #0004;z-index:5}
+.bar button{background:#F59E0B;border:0;padding:12px 16px;border-radius:12px;font-weight:800;cursor:pointer}
+.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:end;justify-content:center;z-index:10}.sheet.open{display:flex}
+.panel{background:#FFF8EE;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px}
+.line{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #E7DCC8;font-size:14px}
+.big{width:100%;background:#EA580C;color:#fff;border:0;padding:16px;border-radius:16px;font-weight:800;font-size:16px;cursor:pointer;margin-top:16px}
+.ghost{width:100%;background:#fff;border:1px solid #E7DCC8;padding:14px;border-radius:16px;font-weight:700;cursor:pointer;margin-top:10px}
+input,select{width:100%;padding:13px;border:1px solid #E7DCC8;border-radius:12px;margin:8px 0 12px;font:inherit;background:#fff}
+.steps{display:flex;justify-content:space-between;margin:22px 0;text-align:center;font-size:11px;color:#A8A29E}
+.step{flex:1}.step b{display:flex;width:38px;height:38px;margin:0 auto 6px;border-radius:50%;background:#E7E5E4;align-items:center;justify-content:center;color:#78716C}.step.done{color:#14342B;font-weight:700}.step.done b{background:#16A34A;color:#fff}
+.kwrap{max-width:1240px;margin:auto;padding:20px 16px 60px}.khead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.col h2{margin-bottom:12px;font-size:20px}
+.order{background:#fff;border:1px solid #EFE3D0;border-left:6px solid #F59E0B;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px #7c2d120d}
+.order.prep{border-left-color:#2563EB}.order.ready{border-left-color:#16A34A}
+.tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#FEF3C7;padding:5px 8px;border-radius:999px}
+.kbtn{width:100%;border:0;padding:13px;border-radius:12px;background:#14342B;color:#fff;font-weight:800;cursor:pointer;margin-top:12px}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}.qrcard{background:#fff;border-radius:20px;padding:18px;text-align:center;border:1px solid #EFE3D0}.qrcard img{width:150px;height:150px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{background:#fff;border:1px solid #E7DCC8;color:#1C1917;text-decoration:none;padding:9px 13px;border-radius:999px;font-weight:700;font-size:13px}
+.muted{color:#78716C;font-size:13px}.demo{background:#FEF3C7;border:1px dashed #F59E0B;padding:10px 12px;border-radius:12px;font-size:13px;margin-top:12px}
+@media(max-width:560px){.top h1{font-size:32px}.grid{grid-template-columns:1fr 1fr;gap:10px}.tile{height:76px;font-size:26px}.card{padding:12px}.desc{display:none}}
+</style></head><body><div id="app"></div>
+<script>
+const MENU=[
+{id:1,name:"Paneer Tikka",cat:"Starters",price:249,veg:1,desc:"Charred cottage cheese, mint chutney, onion salad",g:"linear-gradient(135deg,#EA580C,#F59E0B)"},
+{id:2,name:"Chicken 65",cat:"Starters",price:299,veg:0,desc:"Spicy curry-leaf chicken, lemon wedge",g:"linear-gradient(135deg,#991B1B,#EA580C)"},
+{id:3,name:"Crispy Corn",cat:"Starters",price:199,veg:1,desc:"Golden corn, cracked pepper, spring onion",g:"linear-gradient(135deg,#CA8A04,#FACC15)"},
+{id:4,name:"Butter Chicken",cat:"Mains",price:349,veg:0,desc:"Tomato-makhani gravy, cream, kasuri methi",g:"linear-gradient(135deg,#9A3412,#F97316)"},
+{id:5,name:"Dal Makhani",cat:"Mains",price:249,veg:1,desc:"Slow-cooked black dal, white butter",g:"linear-gradient(135deg,#44403C,#92400E)"},
+{id:6,name:"Veg Biryani",cat:"Mains",price:229,veg:1,desc:"Seeraga samba rice, raita, mirchi salan",g:"linear-gradient(135deg,#166534,#84CC16)"},
+{id:7,name:"Chicken Biryani",cat:"Mains",price:319,veg:0,desc:"Dum-cooked, saffron, raita and salan",g:"linear-gradient(135deg,#B45309,#F59E0B)"},
+{id:8,name:"Palak Paneer",cat:"Mains",price:269,veg:1,desc:"Spinach gravy, soft paneer, garlic tadka",g:"linear-gradient(135deg,#14532D,#22C55E)"},
+{id:9,name:"Butter Naan",cat:"Breads",price:59,veg:1,desc:"Tandoor-fresh, brushed with butter",g:"linear-gradient(135deg,#D97706,#FDE68A)"},
+{id:10,name:"Garlic Naan",cat:"Breads",price:79,veg:1,desc:"Garlic, coriander, butter glaze",g:"linear-gradient(135deg,#A16207,#EAB308)"},
+{id:11,name:"Masala Kulcha",cat:"Breads",price:89,veg:1,desc:"Stuffed kulcha, served hot",g:"linear-gradient(135deg,#C2410C,#FB923C)"},
+{id:12,name:"Gulab Jamun (4 pc)",cat:"Desserts",price:129,veg:1,desc:"Warm jamun, rose syrup",g:"linear-gradient(135deg,#7C2D12,#B45309)"},
+{id:13,name:"Kulfi Falooda",cat:"Desserts",price:169,veg:1,desc:"Malai kulfi, falooda, rose milk",g:"linear-gradient(135deg,#BE185D,#F9A8D4)"},
+{id:14,name:"Virgin Mint Cooler",cat:"Drinks",price:119,veg:1,desc:"Mint, lime, soda, crushed ice",g:"linear-gradient(135deg,#0F766E,#2DD4BF)"},
+{id:15,name:"Cold Coffee",cat:"Drinks",price:149,veg:1,desc:"Blended coffee, vanilla ice cream",g:"linear-gradient(135deg,#292524,#78716C)"}];
+const params=new URLSearchParams(location.search), table=params.get("table")||"7";
+const view=location.hash.replace("#","")||"menu";
+const KEY="tableserve-orders", bc=("BroadcastChannel" in window)?new BroadcastChannel("tableserve"):null;
+let cart={}, cat="All", myOrderId=localStorage.getItem("tableserve-my-order")||"";
+const orders=()=>JSON.parse(localStorage.getItem(KEY)||"[]");
+const save=o=>{localStorage.setItem(KEY,JSON.stringify(o));bc&&bc.postMessage("update")};
+const money=n=>"₹"+n.toLocaleString("en-IN");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+if(params.get("demo")==="1"&&!orders().length){save([
+{id:"TS1001",table:"7",name:"Pranjal",items:[{name:"Paneer Tikka",price:249,qty:1},{name:"Butter Chicken",price:349,qty:1},{name:"Butter Naan",price:59,qty:2}],status:"new",at:Date.now()-4*60000},
+{id:"TS1002",table:"3",name:"Aisha",items:[{name:"Chicken Biryani",price:319,qty:2},{name:"Virgin Mint Cooler",price:119,qty:2}],status:"preparing",at:Date.now()-11*60000},
+{id:"TS1003",table:"9",name:"Rohan",items:[{name:"Dal Makhani",price:249,qty:1},{name:"Garlic Naan",price:79,qty:2}],status:"ready",at:Date.now()-16*60000}]);localStorage.setItem("tableserve-my-order","TS1001");myOrderId="TS1001"}
+
+function header(sub){return `<header class="top"><div class="brand">TableServe · Spice Route Kitchen</div><h1>${sub}</h1><p>Scan. Order. Relax — your food finds you.</p><span class="pill">Table ${esc(table)}</span></header>`}
+function renderMenu(){
+ const cats=["All",...new Set(MENU.map(m=>m.cat))];
+ const items=MENU.filter(m=>cat==="All"||m.cat===cat);
+ document.getElementById("app").innerHTML=header("Good evening,<br>what's cooking?")+`
+ <main class="wrap"><nav class="nav" style="margin-bottom:14px"><a href="?table=${table}">Menu</a><a href="#status">My Order</a><a href="#kitchen">Kitchen</a><a href="#qr">Table QR Codes</a></nav>
+ <div class="cats">${cats.map(c=>`<button class="cat ${c===cat?"on":""}" onclick="cat='${c}';renderMenu()">${c}</button>`).join("")}</div>
+ <div class="grid">${items.map(m=>`<article class="card"><div class="tile" style="background:${m.g}">${m.name.split(" ").map(w=>w[0]).slice(0,2).join("")}</div>
+ <div class="row"><h3>${m.name}</h3><span class="dot ${m.veg?"":"nv"}"><i></i></span></div><p class="desc">${m.desc}</p>
+ <div class="row" style="align-items:center"><span class="price">${money(m.price)}</span>${cart[m.id]?`<div class="qty"><button onclick="chg(${m.id},-1)">−</button>${cart[m.id]}<button onclick="chg(${m.id},1)">+</button></div>`:`<button class="add" onclick="chg(${m.id},1)">ADD +</button>`}</div></article>`).join("")}</div></main>
+ <div class="bar" id="bar"></div><div class="sheet" id="sheet"></div>`;updateBar()}
+function cartItems(){return Object.entries(cart).map(([id,qty])=>({...MENU.find(m=>m.id==id),qty})).filter(x=>x.qty>0)}
+function chg(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);renderMenu()}
+function totals(items){const sub=items.reduce((s,i)=>s+i.price*i.qty,0),gst=Math.round(sub*.05);return{sub,gst,total:sub+gst}}
+function updateBar(){const it=cartItems(),n=it.reduce((s,i)=>s+i.qty,0),b=document.getElementById("bar");if(!b)return;
+ b.style.display=n?"flex":"none";b.innerHTML=`<div><b>${n} item${n>1?"s":""}</b><div style="opacity:.8;font-size:13px">${money(totals(it).total)} incl. GST</div></div><button onclick="openCart()">View Cart →</button>`}
+function openCart(){const it=cartItems(),t=totals(it),s=document.getElementById("sheet");s.className="sheet open";
+ s.innerHTML=`<div class="panel"><h2>Your order · Table ${esc(table)}</h2>
+ ${it.map(i=>`<div class="line"><span>${i.name} × ${i.qty}</span><b>${money(i.price*i.qty)}</b></div>`).join("")}
+ <div class="line"><span>Subtotal</span><span>${money(t.sub)}</span></div><div class="line"><span>GST (5%)</span><span>${money(t.gst)}</span></div>
+ <div class="line" style="font-size:17px"><b>Total</b><b>${money(t.total)}</b></div>
+ <label class="muted">Your name</label><input id="cname" placeholder="e.g. Pranjal">
+ <label class="muted">Note for kitchen (optional)</label><input id="cnote" placeholder="Less spicy, no onion…">
+ <button class="big" onclick="placeOrder()">Place Order → Kitchen</button>
+ <button class="ghost" onclick="document.getElementById('sheet').className='sheet'">Keep browsing</button></div>`}
+function placeOrder(){const it=cartItems();if(!it.length)return;
+ const o={id:"TS"+Math.floor(1000+Math.random()*9000),table,name:document.getElementById("cname").value||"Guest",
+ note:document.getElementById("cnote").value,items:it.map(i=>({name:i.name,price:i.price,qty:i.qty})),status:"new",at:Date.now()};
+ save([o,...orders()]);localStorage.setItem("tableserve-my-order",o.id);myOrderId=o.id;cart={};location.hash="status";render()}
+const STAGES=["new","preparing","ready","served"],LABEL={new:"Order received",preparing:"Being prepared",ready:"Ready to serve",served:"Served"};
+function renderStatus(){const o=orders().find(x=>x.id===myOrderId);
+ if(!o){document.getElementById("app").innerHTML=header("My order")+`<main class="wrap"><div class="card"><h2>No order yet</h2><p class="desc">Place an order from the menu and track it here live.</p><a href="?table=${table}"><button class="add">Open Menu</button></a></div></main>`;return}
+ const t=totals(o.items),idx=STAGES.indexOf(o.status);
+ document.getElementById("app").innerHTML=header("Order "+o.id)+`<main class="wrap">
+ <nav class="nav" style="margin-bottom:14px"><a href="?table=${table}">Menu</a><a href="#kitchen">Kitchen</a><a href="#qr">Table QR Codes</a></nav>
+ <div class="card"><div class="row"><h2>${LABEL[o.status]}</h2><span class="tag">Live</span></div>
+ <p class="muted">Table ${esc(o.table)} · ${esc(o.name)} · placed ${new Date(o.at).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}</p>
+ <div class="steps">${STAGES.map((s,i)=>`<div class="step ${i<=idx?"done":""}"><b>${i<idx?"✓":i+1}</b>${LABEL[s]}</div>`).join("")}</div>
+ <h3 style="margin:10px 0">Bill</h3>
+ ${o.items.map(i=>`<div class="line"><span>${i.name} × ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join("")}
+ <div class="line"><span>Subtotal</span><span>${money(t.sub)}</span></div><div class="line"><span>GST (5%)</span><span>${money(t.gst)}</span></div>
+ <div class="line" style="font-size:18px"><b>Total payable</b><b>${money(t.total)}</b></div>
+ <button class="big" onclick="alert('Demo only: UPI payment is not connected in this prototype.')">Pay via UPI (Demo)</button>
+ <button class="ghost" onclick="alert('Demo only: WhatsApp bill sending is not connected in this prototype.')">Get bill on WhatsApp (Demo)</button>
+ <div class="demo">Demo prototype — payment and WhatsApp are placeholders, no money moves.</div></div></main>`}
+function renderKitchen(){const os=orders(),col=(st,title)=>`<section class="col"><h2>${title} (${os.filter(o=>o.status===st).length})</h2>
+ ${os.filter(o=>o.status===st).map(o=>`<article class="order ${st==="preparing"?"prep":st==="ready"?"ready":""}">
+ <div class="row"><h3>Table ${esc(o.table)}</h3><span class="tag">${o.id}</span></div>
+ <p class="muted">${esc(o.name)} · ${Math.max(0,Math.round((Date.now()-o.at)/60000))} min ago</p>
+ ${o.items.map(i=>`<div class="line"><span>${i.name}</span><b>× ${i.qty}</b></div>`).join("")}
+ ${o.note?`<p class="demo">Note: ${esc(o.note)}</p>`:""}
+ <div class="line"><b>Total</b><b>${money(totals(o.items).total)}</b></div>
+ ${st==="new"?`<button class="kbtn" onclick="advance('${o.id}')">Accept & Start Preparing</button>`:""}
+ ${st==="preparing"?`<button class="kbtn" onclick="advance('${o.id}')">Mark Ready</button>`:""}
+ ${st==="ready"?`<button class="kbtn" onclick="advance('${o.id}')">Mark Served</button>`:""}</article>`).join("")||'<p class="muted">No orders here.</p>'}</section>`;
+ document.getElementById("app").innerHTML=`<main class="kwrap"><div class="khead"><div><div class="brand" style="color:#EA580C">TableServe</div><h1 style="font-size:34px">Kitchen Display</h1><p class="muted">Live orders from every table QR. Updates instantly across tabs.</p></div>
+ <nav class="nav"><a href="?table=${table}">Customer Menu</a><a href="#qr">Table QR Codes</a><a href="#" onclick="if(confirm('Clear all demo orders?')){save([]);render()}return false">Clear Orders</a></nav></div>
+ <div class="cols">${col("new","New Orders")}${col("preparing","Preparing")}${col("ready","Ready to Serve")}</div></main>`}
+function advance(id){const os=orders(),o=os.find(x=>x.id===id);if(!o)return;o.status=STAGES[Math.min(3,STAGES.indexOf(o.status)+1)];save(os);render()}
+function renderQR(){const base=location.origin+location.pathname;
+ document.getElementById("app").innerHTML=`<main class="kwrap"><div class="khead"><div><div class="brand" style="color:#EA580C">TableServe</div><h1 style="font-size:34px">Table QR Codes</h1><p class="muted">Print and place one on each table. Scanning opens the menu for that table.</p></div>
+ <nav class="nav"><a href="?table=${table}">Customer Menu</a><a href="#kitchen">Kitchen</a><a href="#" onclick="window.print();return false">Print</a></nav></div>
+ <label class="muted">Base URL (change after deploying)</label><input id="base" value="${base}" onchange="renderQR()">
+ <div class="qrgrid">${Array.from({length:12},(_,i)=>i+1).map(n=>{const url=(document.getElementById("base")?.value||base)+"?table="+n;
+ return `<div class="qrcard"><h2>Table ${n}</h2><img alt="QR for table ${n}" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=${encodeURIComponent(url)}"><p class="muted" style="word-break:break-all">${url}</p></div>`}).join("")}</div>
+ <div class="demo">QR images use the free qrserver API and need internet. After deploying, set the base URL to your live domain.</div></main>`}
+function render(){const v=location.hash.replace("#","");if(v==="kitchen")renderKitchen();else if(v==="status")renderStatus();else if(v==="qr")renderQR();else renderMenu()}
+addEventListener("hashchange",render);addEventListener("storage",render);bc&&(bc.onmessage=render);render();
+</script></body></html>
